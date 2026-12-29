@@ -39,7 +39,7 @@ function esc(s){{return (s||'').replace(/[&<>"']/g,c=>({{'&':'&amp;','<':'&lt;',
 function render(){{
  const q=$('q').value.trim().toLowerCase(),cat=$('cat').value.replace(/ \\(\\d+\\)$/,''),real=$('real').value,kind=$('kind').value;
  const rows=DATA.filter(m=>{{
-  const blob=(m.title+' '+m.text+' '+m.category+' '+m.tags.join(' ')+' '+m.links.join(' ')).toLowerCase();
+  const blob=(m.title+' '+m.text+' '+m.category+' '+m.tags.join(' ')+' '+m.links.join(' ')+' '+(m.x_posts||[]).map(p=>(p.author||'')+' '+p.summary).join(' ')).toLowerCase();
   if(q&&!blob.includes(q))return false; if(cat&&m.category!==cat)return false;
   if(activeTag&&!m.tags.includes(activeTag))return false;
   if(real==='80'&&m.reality<80)return false; if(real==='50'&&(m.reality<50||m.reality>=80))return false; if(real==='0'&&m.reality>=50)return false;
@@ -52,7 +52,7 @@ function render(){{
   <h3>${{esc(m.title)}}</h3><div class="text">${{esc(m.text||'[پیام مدیایی بدون متن]')}}</div>
   <div class="sub">مبنای درصد: ${{esc(m.reality_reason)}}</div>
   ${{m.github.map(g=>`<div class="gh"><b>گیت‌هاب:</b> <a href="${{g.url}}" target="_blank">${{esc(g.repo)}}</a> ${{g.stars?'· ⭐ '+g.stars.toLocaleString('fa-IR'):''}} · ${{esc(g.status)}}<br>${{esc(g.summary)}}</div>`).join('')}}
-  ${{m.x_links.length?'<div><b>لینک X:</b> '+m.x_links.map(u=>`<a href="${{u}}" target="_blank">${{esc(u)}}</a>`).join('<br>')+'</div>':''}}
+  ${{(m.x_posts||[]).map(p=>`<div class="gh" style="border-color:#7cc4ff"><b>پست X</b> ${{p.author?'@'+esc(p.author):''}} · ${{esc(p.status)}}<br>${{esc(p.summary)}}<br><a href="${{p.url}}" target="_blank">${{esc(p.url)}}</a></div>`).join('')}}
   <div>${{m.tags.map(t=>`<span class="tag" onclick="setTag('${{t}}')">#${{esc(t)}}</span>`).join(' ')}}</div></article>`).join('');
 }}
 function setTag(t){{activeTag=activeTag===t?'':t;document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('on',c.dataset.tag===activeTag));render()}}

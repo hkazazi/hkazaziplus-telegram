@@ -2,6 +2,7 @@ import json,re,collections
 from urllib.parse import urlparse,parse_qsl,urlencode,urlunparse
 RAW='/home/hatch/workspace/hkazaziplus-archive/data/raw-messages.json'
 OUT='/home/hatch/workspace/hkazaziplus-archive/data/messages.json'
+XS=json.load(open('/home/hatch/workspace/hkazaziplus-archive/data/x-summaries.json')) if __import__('os').path.exists('/home/hatch/workspace/hkazaziplus-archive/data/x-summaries.json') else {}
 GH=json.load(open('/home/hatch/workspace/hkazaziplus-archive/data/github-summaries.json')) if __import__('os').path.exists('/home/hatch/workspace/hkazaziplus-archive/data/github-summaries.json') else {}
 CATS=[
  ("آفر و رایگان",r"رایگان|free|آفر|offer|credit|کوپن|coupon|تخفیف|discount|پرومو|promo|اشتراک.*ماه|پلن پرو|unlimited|نامحدود"),
@@ -20,7 +21,7 @@ def clean_url(u):
  q=[(k,v) for k,v in parse_qsl(p.query) if k.lower() not in ('token','mcp_token','key','fbclid','igsh','s','a','ref') and not k.startswith('utm_')]
  return urlunparse(p._replace(query=urlencode(q)))
 def redact(t):
- return re.sub(r'([?&](?:token|mcp_token|key)=)[^&\s]+',r'\1REDACTED',t or '')
+ return re.sub(r'sk-[A-Za-z0-9_-]{10,}','[REDACTED]',re.sub(r'([?&](?:token|mcp_token|key)=)[^&\s]+',r'\1REDACTED',t or ''))
 msgs=json.load(open(RAW)); out=[]
 for x in msgs:
  text=redact(x.get('text') or '')
@@ -60,7 +61,12 @@ for x in msgs:
  if not text: score=50; reasons=['پیام مدیایی بدون متن؛ ادعایی برای سنجش نیست']
  if not reasons: reasons.append('بر اساس متن پیام و لینک‌هایش؛ راستی‌آزمایی مستقل انجام نشده')
  title=(prev.get('title') or text.split('\n')[0] if text else 'پیام مدیایی')[:140]
- out.append({"id":x['id'],"date":x['date'],"url":x['url'],"type":x['type'],"title":title,"text":text,"category":cat,"tags":tags,"links":urls,"x_links":xlinks,"github":gh,"reality":score,"reality_reason":"؛ ".join(reasons),"views":x.get('views'),"forwarded":bool(x.get('is_forwarded'))})
+ xposts=[]
+ for u in xlinks:
+  mm=re.search(r'/status/(\d+)',u); pid=mm.group(1) if mm else ''
+  info=XS.get(pid,{})
+  xposts.append({"id":pid,"url":u,"author":info.get('author'),"summary":info.get('summary_fa','خلاصه پست X هنوز ثبت نشده.'),"status":info.get('status','نامشخص')})
+ out.append({"id":x['id'],"date":x['date'],"url":x['url'],"type":x['type'],"title":title,"text":text,"category":cat,"tags":tags,"links":urls,"x_links":xlinks,"x_posts":xposts,"github":gh,"reality":score,"reality_reason":"؛ ".join(reasons),"views":x.get('views'),"forwarded":bool(x.get('is_forwarded'))})
 json.dump(out,open(OUT,'w'),ensure_ascii=False,indent=1)
 print(len(out)); print(collections.Counter(o['category'] for o in out))
 print('x msgs',sum(bool(o['x_links']) for o in out),'gh msgs',sum(bool(o['github']) for o in out))
