@@ -64,8 +64,7 @@ footer{color:#8b93a1;text-align:center;padding:30px 10px;padding-bottom:max(30px
  .wrap{padding:14px;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
  .controls{position:static;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;padding:8px 0}
  .row{grid-template-columns:minmax(0,1fr)}
- .chips{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:6px;scrollbar-width:none}
- .chips::-webkit-scrollbar{display:none}
+ .chips{flex-wrap:wrap;overflow-x:visible}
  .card{padding:13px;border-radius:14px;margin:11px 0}
  .text,.gh{font-size:15px;line-height:1.85}
 }
