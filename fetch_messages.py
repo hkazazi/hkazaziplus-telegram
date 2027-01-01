@@ -6,8 +6,10 @@ for page in range(80):
  if r.returncode: raise SystemExit(r.stderr[-500:])
  d=json.loads(r.stdout);data=d.get('result',d).get('data',{});msgs=data.get('messages',[])
  if not msgs:break
- all_msgs+=msgs;pag=data.get('pagination',{});before=pag.get('before_cursor')
- if not pag.get('has_more_before'):break
+ all_msgs+=msgs
+ nxt=min(m['id'] for m in msgs)
+ if nxt<=1 or nxt==before:break
+ before=nxt
 seen={m['id']:m for m in all_msgs}
 msgs=sorted(seen.values(),key=lambda x:x['id'])
 path=os.path.join(os.path.dirname(__file__),'data/raw-messages.json')
